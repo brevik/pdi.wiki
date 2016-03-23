@@ -5,10 +5,8 @@
 #include <iostream>
 #include <cv.h>
 #include <highgui.h>
-
 using namespace cv;
 using namespace std;
-
 int main(int, char**){
   Mat image;
   Vec3b val;
@@ -32,12 +30,8 @@ int main(int, char**){
       image.at<uchar>(i,j) = 255 - image.at<uchar>(i,j);
     }
   }
-
-
   imshow("janela", image);
   waitKey();
-
-
   return 0;
 }
 
