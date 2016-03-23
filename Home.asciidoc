@@ -1,6 +1,6 @@
 
 
-[SOURCE, C++]
+[source, C++]
 
 #include <iostream>
 #include <cv.h>
