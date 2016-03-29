@@ -83,7 +83,7 @@ int main(int, char**){
 * Observando-se o programa labeling.cpp como exemplo, é possível verificar que caso existam mais de 255 objetos na cena, o processo de rotulação poderá ficar comprometido. Identifique a situação em que isso ocorre e proponha uma solução para este problema.
 
 
-Uma situação poderia ser na identificação de grãos de feijão fora do padrão desejado em um indústria. Nesse caso deveria usado um tipo float ao invés de int para tipo da imagem almentando assim o número de indentificações.
+Uma situação poderia ser na identificação de grãos de feijão fora do padrão desejado em um indústria. Nesse caso deveria usado um tipo float ao invés de char para tipo da imagem aumentando assim o número possível de indentificações.
 
 
 = Exercício 4.2
@@ -198,10 +198,12 @@ int main(int argc, char** argv){
   Mat histImgB(histh, histw, CV_8UC3, Scalar(0,0,0));
   while(1){
     cap >> image;
+    //converter o espaço de cor da imagem de RGB para uma cor do espaço que separa os valores de intensidade de componentes de cor
     cvtColor(image, img, CV_BGR2YCrCb);
     split (img, planes);
     equalizeHist(planes[0], planes[0]);
     merge(planes, img);
+    //depois da equalização converte novamente voltando para RGB
     cvtColor(img, imageOut, CV_YCrCb2BGR);
     calcHist(&planes[0], 1, 0, Mat(), histR, 1,
              &nbins, &histrange,
