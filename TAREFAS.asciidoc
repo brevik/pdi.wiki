@@ -302,7 +302,9 @@ int main(int argc, char** argv){
     calcHist(&planes[2], 1, 0, Mat(), histB, 1,
              &nbins, &histrange,
              uniform, acummulate);
+    //comparando os histogramas
     vlr = compareHist(histB, histBAntes, 1);
+    //se o valor obtido for maior que 60000 um alarme seria ativado
     if(vlr > 60000){
 	cout << "ALARME ATIVADO!" << endl;
     }
@@ -343,10 +345,8 @@ int main(int argc, char** argv){
 
 #include <iostream>
 #include <opencv2/opencv.hpp>
-
 using namespace cv;
 using namespace std;
-
 void printmask(Mat &m){
   for(int i=0; i<m.size().height; i++){
     for(int j=0; j<m.size().width; j++){
@@ -355,7 +355,6 @@ void printmask(Mat &m){
     cout << endl;
   }
 }
-
 void menu(){
   cout << "\npressione a tecla para ativar o filtro: \n"
 	"a - calcular modulo\n"
@@ -367,7 +366,6 @@ void menu(){
     "z - laplaciano do gaussiano\n"
 	"esc - sair\n";
 }
-
 int main(int argvc, char** argv){
   VideoCapture video;
   float media[] = {1,1,1,
@@ -385,7 +383,6 @@ int main(int argvc, char** argv){
   float laplacian[]={0,-1,0,
 					 -1,4,-1,
 					 0,-1,0};
-
   Mat cap, frame, frame32f, frameFiltered;
   Mat mask(3,3,CV_32F), mask1;
   Mat result, result1;
@@ -393,7 +390,6 @@ int main(int argvc, char** argv){
   int absolut;
   char key;
   bool flag;
-  
   video.open(1); 
   if(!video.isOpened()) 
     return -1;
@@ -401,14 +397,11 @@ int main(int argvc, char** argv){
   height=video.get(CV_CAP_PROP_FRAME_HEIGHT);
   std::cout << "largura=" << width << "\n";;
   std::cout << "altura =" << height<< "\n";;
-
   namedWindow("filtroespacial",1);
-
   mask = Mat(3, 3, CV_32F, media); 
   scaleAdd(mask, 1/9.0, Mat::zeros(3,3,CV_32F), mask1);
   swap(mask, mask1);
   absolut=1; // calcs abs of the image
-
   menu();
   for(;;){
     video >> cap; 
@@ -416,7 +409,7 @@ int main(int argvc, char** argv){
     flip(frame, frame, 1);
     imshow("original", frame);
     frame.convertTo(frame32f, CV_32F);
-
+    //se flag for 1 ativa o filtro laplaciano do gaussiano
     if(flag){
 	mask = Mat(3, 3, CV_32F, gauss);
         scaleAdd(mask, 1/16.0, Mat::zeros(3,3,CV_32F), mask1);
@@ -427,11 +420,9 @@ int main(int argvc, char** argv){
     }else{
     	filter2D(frame32f, frameFiltered, frame32f.depth(), mask, Point(1,1), 0);
     }
-
     if(absolut){
       frameFiltered=abs(frameFiltered);
     }
-
     frameFiltered.convertTo(result, CV_8U);
     imshow("filtroespacial", result);
     key = (char) waitKey(10);
