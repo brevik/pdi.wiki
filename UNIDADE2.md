@@ -8,22 +8,17 @@
 #include <iostream>
 #include <opencv2/opencv.hpp>
 #include <opencv2/imgproc/imgproc.hpp>
-
 #define RADIUS 20
-
 using namespace cv;
 using namespace std;
-
 // troca os quadrantes da imagem da DFT
 void deslocaDFT(Mat& image ){
   Mat tmp, A, B, C, D;
-
   // se a imagem tiver tamanho impar, recorta a regiao para
   // evitar cópias de tamanho desigual
   image = image(Rect(0, 0, image.cols & -2, image.rows & -2));
   int cx = image.cols/2;
   int cy = image.rows/2;
-  
   // reorganiza os quadrantes da transformada
   // A B   ->  D C
   // C D       B A
@@ -31,14 +26,11 @@ void deslocaDFT(Mat& image ){
   B = image(Rect(cx, 0, cx, cy));
   C = image(Rect(0, cy, cx, cy));
   D = image(Rect(cx, cy, cx, cy));
-
   // A <-> D
   A.copyTo(tmp);  D.copyTo(A);  tmp.copyTo(D);
-
   // C <-> B
   C.copyTo(tmp);  B.copyTo(C);  tmp.copyTo(B);
 }
-
 int main(int , char**){
   VideoCapture cap;   
   Mat imaginaryInput, complexImage, multsp;
@@ -46,101 +38,75 @@ int main(int , char**){
   Mat image, imagegray, tmp; 
   Mat_<float> realInput, zeros;
   vector<Mat> planos;
-  
-
   // habilita/desabilita ruido
   int noise=0;
   // frequencia do ruido
   int freq=10;
   // ganho inicial do ruido
   float gain=1;
-
   // valor do ruido
   float mean;
-
   // guarda tecla capturada
   char key;
-
   // valores ideais dos tamanhos da imagem
   // para calculo da DFT
   int dft_M, dft_N;
-
   // abre a câmera default
   cap.open(0);
   if(!cap.isOpened())
     return -1;
-
   // captura uma imagem para recuperar as
   // informacoes de gravação
   cap >> image;
-
   // identifica os tamanhos otimos para
   // calculo do FFT
   dft_M = getOptimalDFTSize(image.rows);
   dft_N = getOptimalDFTSize(image.cols);
-
   // realiza o padding da imagem
   copyMakeBorder(image, padded, 0,
                  dft_M - image.rows, 0,
                  dft_N - image.cols,
                  BORDER_CONSTANT, Scalar::all(0));
-
   // parte imaginaria da matriz complexa (preenchida com zeros)
   zeros = Mat_<float>::zeros(padded.size());
-
   // prepara a matriz complexa para ser preenchida
   complexImage = Mat(padded.size(), CV_32FC2, Scalar(0));
-
   // a função de transferência (filtro frequencial) deve ter o
   // mesmo tamanho e tipo da matriz complexa
   filter = complexImage.clone();
-
   // cria uma matriz temporária para criar as componentes real
   // e imaginaria do filtro ideal
   tmp = Mat(dft_M, dft_N, CV_32F);
-
-
   float d;
   int yh, yhMax=20, yl, ylMax=20, d0=5, d0Max=50, c, cMax=20;
   char *nome = "window";
-
   // prepara o filtro passa-baixas ideal
-
   namedWindow(nome, CV_WINDOW_AUTOSIZE);
   createTrackbar("Gama H: ",nome, &yh, yhMax);
   createTrackbar("Gama L: ",nome, &yl, ylMax);
   createTrackbar("D0: ",nome, &d0, d0Max);
-  createTrackbar("c: ",nome, &c, cMax);
-
-  
+  createTrackbar("c: ",nome, &c, cMax); 
   // cria a matriz com as componentes do filtro e junta
   // ambas em uma matriz multicanal complexa
   Mat comps[]= {tmp, tmp};
- 
-
   for(;;){
     cap >> image;
-
     for(int i=0; i<dft_M; i++){
        for(int j=0; j<dft_N; j++){
 	d = pow(pow(i - dft_M/2, 2) + pow(j - dft_N/2, 2), 0.5);
 	tmp.at<float>(i,j)  = (yh - yl)*(1 - exp(-1*c*(pow(d,2)/pow(d0,2)))) + yl;// (yh - yl)*(1 - exp(-c*(pow(d, 2)/pow(d0,2)))) + yl;
        }
     }
-
     comps[0] = tmp;
     comps[1] = tmp;
     merge(comps, 2, filter);
-
     cvtColor(image, imagegray, CV_BGR2GRAY);
     imshow("original", imagegray);
-
     // realiza o padding da imagem
     copyMakeBorder(imagegray, padded, 0,
                    dft_M - image.rows, 0,
                    dft_N - image.cols,
                    BORDER_CONSTANT, Scalar::all(0));
-
     // limpa o array de matrizes que vao compor a
     // imagem complexa
     planos.clear();
@@ -149,78 +115,58 @@ int main(int , char**){
     // insere as duas componentes no array de matrizes
     planos.push_back(realInput);
     planos.push_back(zeros);
-
     // combina o array de matrizes em uma unica
     // componente complexa
     merge(planos, complexImage);
-
     for (int i = 0; i < dft_M; i++){
       for (int j = 0; j  < dft_N;j++){
         complexImage.at<char>(i,j) = log(complexImage.at<char>(i,j)+1);
       }
     } 
-
     // calcula o dft
     dft(complexImage, complexImage);
-
     // realiza a troca de quadrantes
     deslocaDFT(complexImage);
-
     // aplica o filtro frequencial
     mulSpectrums(complexImage,filter,complexImage,0);
-
     // limpa o array de planos
     planos.clear();
     // separa as partes real e imaginaria para modifica-las
     split(complexImage, planos);
- 
     // usa o valor medio do espectro para dosar o ruido 
     mean = abs(planos[0].at<float> (dft_M/2,dft_N/2));
-
     // insere ruido coerente, se habilitado
     if(noise){
       // F(u,v) recebe ganho proporcional a F(0,0)
       planos[0].at<float>(dft_M/2 +freq, dft_N/2 +freq) +=
         gain*mean;
-   
       planos[1].at<float>(dft_M/2 +freq, dft_N/2 +freq) +=
-        gain*mean;
-   
+        gain*mean;  
       // F*(-u,-v) = F(u,v)
       planos[0].at<float>(dft_M/2 -freq, dft_N/2 -freq) =
-        planos[0].at<float>(dft_M/2 +freq, dft_N/2 +freq);
-   
+        planos[0].at<float>(dft_M/2 +freq, dft_N/2 +freq);  
       planos[1].at<float>(dft_M/2 -freq, dft_N/2 -freq) =
         -planos[1].at<float>(dft_M/2 +freq, dft_N/2 +freq);
-
     }
-
     // recompoe os planos em uma unica matriz complexa
     merge(planos, complexImage);
-
     // troca novamente os quadrantes
     deslocaDFT(complexImage);
-
     // calcula a DFT inversa
     idft(complexImage, complexImage);
-
     for (int i = 0; i < dft_M; i++){
           for (int j = 0; j  < dft_N;j++){
             complexImage.at<char>(i,j) = exp((complexImage.at<char>(i,j)));
           }
     }
-
     // limpa o array de planos
     planos.clear();
-
     // separa as partes real e imaginaria da
     // imagem filtrada
     split(complexImage, planos);
-
     // normaliza a parte real para exibicao
     normalize(planos[0], planos[0], 0, 1, CV_MINMAX);
-    imshow(nome, planos[0]);
- 
+    imshow(nome, planos[0]); 
     key = (char) waitKey(10);
     if( key == 27 ) break; // esc pressed!
     switch(key){
