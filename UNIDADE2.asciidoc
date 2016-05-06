@@ -203,3 +203,95 @@ int main(int , char**){
 
 
 
+
+= Exercício 11.1
+
+* Utilizando os programas exemplos/canny.cpp e exemplos/pontilhismo.cpp como referência, implemente um programa cannypoints.cpp. A idéia é usar as bordas produzidas pelo algoritmo de Canny para melhorar a qualidade da imagem pontilhista gerada. A forma como a informação de borda será usada é livre. Entretanto, são apresentadas algumas sugestões de técnicas que poderiam ser utilizadas:
+
+* Desenhar pontos grandes na imagem pontilhista básica;
+
+* Usar a posição dos pixels de borda encontrados pelo algoritmo de Canny para desenhar pontos nos respectivos locais na imagem gerada.
+
+* Experimente ir aumentando os limiares do algoritmo de Canny e, para cada novo par de limiares, desenhar círculos cada vez menores nas posições encontradas. A Figura Pontilhismo aplicado à imagem Lena foi desenvolvida usando essa técnica.
+
+* Escolha uma imagem de seu gosto e aplique a técnica que você desenvolveu.
+
+* Descreva no seu relatório detalhes do procedimento usado para criar sua técnica pontilhista.
+
+
+
+[source, C++]
+
+#include "opencv2/imgproc/imgproc_c.h"
+#include <iostream>
+#include <opencv2/opencv.hpp>
+#include <fstream>
+#include <iomanip>
+#include <vector>
+#include <algorithm>
+#include <numeric>
+#include <ctime>
+#include <cstdlib>
+using namespace std;
+using namespace cv;
+#define STEP 5
+#define JITTER 3
+#define RAIO 2
+Mat image, border, points;
+int width, height, gray;
+void pontilhismo(void);
+int main(int argc, char** argv){
+	  image= imread(argv[1], IMREAD_COLOR/*IMREAD_GRAYSCALE*/);
+	  namedWindow("canny",1);
+    /*----Filtro de Canny----*/
+	  Canny(image, border, 5/*top_slider*/, 3*5/*3*top_slider*/);
+	   width=border.size().width;
+	   height=border.size().height;
+	  //Para que a imagem deixe de ser preta
+	  for(int i=0; i < height;i++){
+	      for(int j=0; j< width;j++){
+		  border.at<uchar>(i,j) = 255 - border.at<uchar>(i,j);
+	    }
+	  }
+	  pontilhismo();
+	  return 0;
+	}
+/*-------Função que aplica o pontilhismo-------*/
+void pontilhismo(void){
+  vector<int> yrange;
+  vector<int> xrange;
+  int x, y;
+  width=border.size().width;
+  height=border.size().height;
+  xrange.resize(height/STEP);
+  yrange.resize(width/STEP);
+  iota(xrange.begin(), xrange.end(), 0);
+  iota(yrange.begin(), yrange.end(), 0);
+  for(uint i=0; i<xrange.size(); i++){
+    xrange[i]= xrange[i]*STEP+STEP/2;
+  }
+  for(uint i=0; i<yrange.size(); i++){
+    yrange[i]= yrange[i]*STEP+STEP/2;
+  }
+  points = Mat(height, width, CV_8U, Scalar(255));
+  random_shuffle(xrange.begin(), xrange.end());
+  for(auto i : xrange){
+    random_shuffle(yrange.begin(), yrange.end());
+    for(auto j : yrange){
+      x = i+rand()%(2*JITTER)-JITTER+1;
+      y = j+rand()%(2*JITTER)-JITTER+1;
+      gray = border.at<uchar>(x,y);
+      /*----Aplicação dos círculos nos pixels----*/
+      circle(points,
+             cv::Point(y,x),
+             RAIO,
+             CV_RGB(gray,gray,gray),
+             -1,
+             CV_AA);
+    }
+   }
+    imwrite("cannypoints.jpg", points);
+}
+
+
+
