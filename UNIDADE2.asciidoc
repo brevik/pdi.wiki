@@ -204,6 +204,13 @@ int main(int , char**){
 
 
 
+image::https://github.com/brevik/pdi/blob/master/img/entrada.png[Entrada]
+
+image::https://github.com/brevik/pdi/blob/master/img/saida.png[Saída]
+
+
+
+
 = Exercício 11.1
 
 * Utilizando os programas exemplos/canny.cpp e exemplos/pontilhismo.cpp como referência, implemente um programa cannypoints.cpp. A idéia é usar as bordas produzidas pelo algoritmo de Canny para melhorar a qualidade da imagem pontilhista gerada. A forma como a informação de borda será usada é livre. Entretanto, são apresentadas algumas sugestões de técnicas que poderiam ser utilizadas:
@@ -293,5 +300,8 @@ void pontilhismo(void){
     imwrite("cannypoints.jpg", points);
 }
 
+image::https://github.com/brevik/pdi/blob/master/img/flor.jpg[Original] 
+
+image::https://github.com/brevik/pdi/blob/master/img/cannypoints.jpg[Saída]
 
 
