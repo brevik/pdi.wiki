@@ -15,7 +15,7 @@ O filtro homomórfico controla as componentes de alta e baixa frequências de um
 Os ajustes do filtro é realizado setando os parâmetros D0 (frequência de corte), Gama_L, Gama_G e a ordem do filtro usando a função createTrackbar() do OpenCV.
 
 
-A imagem abaixo do código que se segue foi dada como entrada. O resultado da aplicação do filtro pode ser visto na imagem seguinte. Um equilíbrio de iluminação é facilmente percebido.
+A imagem logo abaixo do código que se segue foi dada como entrada. O resultado da aplicação do filtro pode ser visto na imagem seguinte. Um equilíbrio de iluminação é facilmente percebido.
 
 [source, C++]
 -----------------------
