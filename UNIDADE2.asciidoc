@@ -10,21 +10,21 @@ Brevik Rafael < brevik_3@yahoo.com.br>
 A ideia desse exercício foi entender como se dá o uso da filtragem no domínio da frequência usando a Transformada Discreta de Fourier bidimensional. Esta é capaz de expressar um sinal contínuo como uma combinação de funções de base senoidais ponderadas por coeficientes. 
 
 Usando como base o código fornecido pelo professor em http://agostinhobritojr.github.io/tutoriais/pdi/exemplos/dft.cpp[Código_dft], implementamos um filtro homomórfico com intuito de analisar o comportamento deste em imagens com  grande diferença de iluminação.
-O filtro homomórfico controla as componentes de alta e baixa frequências de uma imagem, iluminação e refletância, de modo a separá-las através da aplicação do logaritmo ao modelo iluminação-refletância. Dessa maneira, aplica-se a transformada de fourier a cada componente, separadamente, e um filtro adequado às características que se deseja obter na imagem. Na sequência é aplicado ao resultado filtrado a transformada inversa e o cálculo da exponencial, de modo a formar a imagem de saída. O código que segue abaixo executa os passos para a aplicação do filtro homomórfico
-
-Os ajustes do filtro é realizado setando os parâmetros D0 (frequência de corte), Gama_L, Gama_G e a ordem do filtro usando a função createTrackbar() do OpenCV.
-
+O filtro homomórfico controla as componentes de alta e baixa frequências de uma imagem, iluminação e refletância, de modo a separá-las através da aplicação do logaritmo ao modelo iluminação-refletância. Dessa maneira, aplica-se a transformada de fourier a cada componente, separadamente, e um filtro adequado às características que se deseja obter na imagem. Na sequência é aplicado ao resultado filtrado a transformada inversa e o cálculo da exponencial, de modo a formar a imagem de saída. O código que segue abaixo executa os passos para a aplicação do filtro homomórfico. Os ajustes do filtro é realizado ajustando os parâmetros de Frequência de corte, Gama G, Gama L e a ordem do filtro usando a função createTrackbar() do OpenCV.
 
 A imagem logo abaixo do código que se segue foi dada como entrada. O resultado da aplicação do filtro pode ser visto na imagem seguinte. Um equilíbrio de iluminação é facilmente percebido.
 
 [source, C++]
 -----------------------
+
 #include <iostream>
 #include <opencv2/opencv.hpp>
 #include <opencv2/imgproc/imgproc.hpp>
 #define RADIUS 20
+
 using namespace cv;
 using namespace std;
+
 // troca os quadrantes da imagem da DFT
 void deslocaDFT(Mat& image ){
   Mat tmp, A, B, C, D;
@@ -45,6 +45,8 @@ void deslocaDFT(Mat& image ){
   // C <-> B
   C.copyTo(tmp);  B.copyTo(C);  tmp.copyTo(B);
 }
+
+
 int main(int , char**){
   VideoCapture cap;   
   Mat imaginaryInput, complexImage, multsp;
