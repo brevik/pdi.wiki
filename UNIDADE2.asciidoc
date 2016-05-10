@@ -1,14 +1,21 @@
+# **Processamento Digital de Imagens**
+
+
+Thales Castro <thalescast@gmail.com>
+
+Brevik Rafael < brevik_3@yahoo.com.br>
+
 = Exercício 8.1
 
 A ideia desse exercício foi entender como se dá o uso da filtragem no domínio da frequência usando a Transformada Discreta de Fourier bidimensional. Esta é capaz de expressar um sinal contínuo como uma combinação de funções de base senoidais ponderadas por coeficientes. 
 
-Usando como base o código fornecido pelo professor em http://agostinhobritojr.github.io/tutoriais/pdi/exemplos/dft.cpp[Código_dft] implementamos um filtro homomórfico com intuito de analisar o comportamento deste em imagens com  grande diferença de iluminação. Os ajustes do filtro é realizado setando os parâmetros do filtro D0 (frequência de corte), Gama_L, Gama_G e a ordem do filtro usando a função createTrackbar() do OpenCV. 
- 
-Este se baseia-se nos princípios de iluminância e reflectância para realizar a filtragem. Deve atenuar as frequências
-baixas e manter as frequências altas.
+Usando como base o código fornecido pelo professor em http://agostinhobritojr.github.io/tutoriais/pdi/exemplos/dft.cpp[Código_dft], implementamos um filtro homomórfico com intuito de analisar o comportamento deste em imagens com  grande diferença de iluminação.
+O filtro homomórfico controla as componentes de alta e baixa frequências de uma imagem, iluminação e refletância, de modo a separá-las através da aplicação do logaritmo ao modelo iluminação-refletância. Dessa maneira, aplica-se a transformada de fourier a cada componente, separadamente, e um filtro adequado às características que se deseja obter na imagem. Na sequência é aplicado ao resultado filtrado a transformada inversa e o cálculo da exponencial, de modo a formar a imagem de saída. O código que segue abaixo executa os passos para a aplicação do filtro homomórfico
+
+Os ajustes do filtro é realizado setando os parâmetros D0 (frequência de corte), Gama_L, Gama_G e a ordem do filtro usando a função createTrackbar() do OpenCV.
 
 
-A imagem abaixo foi dada como entrada. O resultado da aplicação do filtro pode ser visto na imagem seguinte. Um equilíbrio iluminação é facilmente percebido.
+A imagem abaixo do código que se segue foi dada como entrada. O resultado da aplicação do filtro pode ser visto na imagem seguinte. Um equilíbrio de iluminação é facilmente percebido.
 
 [source, C++]
 -----------------------
@@ -232,11 +239,11 @@ int main(int , char**){
 
 -----------------------
 
-
+#### Imagem original
 
 image::https://github.com/brevik/pdi/blob/master/img/entrada.png[Entrada]
 
-
+#### Imagem processada
 
 image::https://github.com/brevik/pdi/blob/master/img/saida.png[Saída]
 
@@ -249,7 +256,7 @@ O filtro de Canny consiste em suavizar a imagem por um filtro Gaussiano, obter a
 
 Esta tarefa une os conceitos utilizados pelo detector de bordas de Canny e a técnica de Pontilhismo, que é uma técnica de pintura em que pequenas manchas, círculos ou pontos são introduzidos na imagem. 
 
-Tendo como base os dois códigos disponibilizados no site do professor, canny.cpp [http://agostinhobritojr.github.io/tutoriais/pdi/#_detec%C3%A7%C3%A3o_de_bordas_com_o_algoritmo_de_canny] e pontilhismo.cpp [http://agostinhobritojr.github.io/tutoriais/pdi/#_canny_e_a_arte_com_pontilhismo], o código foi implementado mesclando as funcionalidades de cada um deles. Foi criada uma função para a implementação do pontilhismo, seguindo a mesma ideia do código referência, onde a função circle, disponibilizada pelo OpenCV, traça círculos de raios especificados pelo usuário. Vale lembrar que antes de tudo, o filtro de Canny é aplicado utilizando a função que o próprio OpenCV fornece,  Canny,  que recebe a imagem de interesse, a matriz onde o resultado do filtro será escrito e os limiares. Por último, vale destacar que pelo filtro retornar uma imagem com bordas, em um fundo escuro, fez-se necessário  que cada pixel fosse diminuído por 255, fazendo com que a imagem ficasse clara. A imagem original e o resultado seguem logo abaixo, assim como o código. Vale lembrar que para maiores informações das funções utilizadas aqui, basta dar uma olhada no site do professor [http://agostinhobritojr.github.io/tutoriais/pdi/]
+Tendo como base os dois códigos disponibilizados no site do professor, http://agostinhobritojr.github.io/tutoriais/pdi/#_detec%C3%A7%C3%A3o_de_bordas_com_o_algoritmo_de_canny[canny.cpp] e http://agostinhobritojr.github.io/tutoriais/pdi/#_canny_e_a_arte_com_pontilhismo[pontilhismo.cpp], o código foi implementado mesclando as funcionalidades de cada um deles. Foi criada uma função para a implementação do pontilhismo, seguindo a mesma ideia do código referência, onde a função circle, disponibilizada pelo OpenCV, traça círculos de raios especificados pelo usuário. Vale lembrar que antes de tudo, o filtro de Canny é aplicado utilizando a função que o próprio OpenCV fornece,  Canny,  que recebe a imagem de interesse, a matriz onde o resultado do filtro será escrito e os limiares. Por último, vale destacar que pelo filtro retornar uma imagem com bordas, em um fundo escuro, fez-se necessário  que cada pixel fosse diminuído por 255, fazendo com que a imagem ficasse clara. A imagem original e o resultado seguem logo abaixo, assim como o código. Vale lembrar que para maiores informações das funções utilizadas aqui, basta dar uma olhada no  http://agostinhobritojr.github.io/tutoriais/pdi/[site do professor]
 
 
 [source, C++]
@@ -339,9 +346,11 @@ void pontilhismo(void){
 
 --------------------
 
+#### Imagem original
 
 image::https://github.com/brevik/pdi/blob/master/img/flor.jpg[Original] 
 
+#### Imagem processada
 image::https://github.com/brevik/pdi/blob/master/img/cannypoints.jpg[Saída]
 
 
