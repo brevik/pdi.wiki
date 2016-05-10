@@ -1,8 +1,14 @@
 = Exercício 8.1
 
-* Utilizando o programa exemplos/dft.cpp como referência, implemente o filtro homomórfico para melhorar imagens com iluminação irregular. Crie uma cena mal iluminada e ajuste os parâmetros do filtro homomórfico para corrigir a iluminação da melhor forma possível. Assuma que a imagem fornecida é em tons de cinza.
+A ideia desse exercício foi entender como se dá o uso da filtragem no domínio da frequência usando a Transformada Discreta de Fourier bidimensional. Esta é capaz de expressar um sinal contínuo como uma combinação de funções de base senoidais ponderadas por coeficientes. 
+
+Usando como base o código fornecido pelo professor em http://agostinhobritojr.github.io/tutoriais/pdi/exemplos/dft.cpp[Código_dft] implementamos um filtro homomórfico com intuito de analisar o comportamento deste em imagens com  grande diferença de iluminação. Os ajustes do filtro é realizado setando os parâmetros do filtro D0 (frequência de corte), Gama_L, Gama_G e a ordem do filtro usando a função createTrackbar() do OpenCV. 
+ 
+Este se baseia-se nos princípios de iluminância e reflectância para realizar a filtragem. Deve atenuar as frequências
+baixas e manter as frequências altas.
 
 
+A imagem abaixo foi dada como entrada. O resultado da aplicação do filtro pode ser visto na imagem seguinte. Um equilíbrio iluminação é facilmente percebido.
 
 [source, C++]
 -----------------------
@@ -79,10 +85,11 @@ int main(int , char**){
   // e imaginaria do filtro ideal
   tmp = Mat(dft_M, dft_N, CV_32F);
   float d;
+  // valores iniciais dos parametros do filtro
   int yh, yhMax=20, yl, ylMax=20, d0=5, d0Max=50, c, cMax=20;
   char *nome = "window";
-  // prepara o filtro passa-baixas ideal
   namedWindow(nome, CV_WINDOW_AUTOSIZE);
+  // Trackbar para ajuste do filtro
   createTrackbar("Gama H: ",nome, &yh, yhMax);
   createTrackbar("Gama L: ",nome, &yl, ylMax);
   createTrackbar("D0: ",nome, &d0, d0Max);
@@ -90,8 +97,11 @@ int main(int , char**){
   // cria a matriz com as componentes do filtro e junta
   // ambas em uma matriz multicanal complexa
   Mat comps[]= {tmp, tmp};
+
   for(;;){
     cap >> image;
+
+    // preparação do filtro
     for(int i=0; i<dft_M; i++){
        for(int j=0; j<dft_N; j++){
 	d = pow(pow(i - dft_M/2, 2) + pow(j - dft_N/2, 2), 0.5);
@@ -103,22 +113,28 @@ int main(int , char**){
     merge(comps, 2, filter);
     cvtColor(image, imagegray, CV_BGR2GRAY);
     imshow("original", imagegray);
+
     // realiza o padding da imagem
     copyMakeBorder(imagegray, padded, 0,
                    dft_M - image.rows, 0,
                    dft_N - image.cols,
                    BORDER_CONSTANT, Scalar::all(0));
+
     // limpa o array de matrizes que vao compor a
     // imagem complexa
     planos.clear();
+
     // cria a compoente real
     realInput = Mat_<float>(padded);
+
     // insere as duas componentes no array de matrizes
     planos.push_back(realInput);
     planos.push_back(zeros);
+
     // combina o array de matrizes em uma unica
     // componente complexa
     merge(planos, complexImage);
+    // aplicação do log que gerando Z(u,v) = Fi(u,v) + Fr(u,v)
     for (int i = 0; i < dft_M; i++){
       for (int j = 0; j  < dft_N;j++){
         complexImage.at<char>(i,j) = log(complexImage.at<char>(i,j)+1);
@@ -126,16 +142,22 @@ int main(int , char**){
     } 
     // calcula o dft
     dft(complexImage, complexImage);
+
     // realiza a troca de quadrantes
     deslocaDFT(complexImage);
+
     // aplica o filtro frequencial
     mulSpectrums(complexImage,filter,complexImage,0);
+
     // limpa o array de planos
     planos.clear();
+
     // separa as partes real e imaginaria para modifica-las
     split(complexImage, planos);
+
     // usa o valor medio do espectro para dosar o ruido 
     mean = abs(planos[0].at<float> (dft_M/2,dft_N/2));
+
     // insere ruido coerente, se habilitado
     if(noise){
       // F(u,v) recebe ganho proporcional a F(0,0)
@@ -149,14 +171,16 @@ int main(int , char**){
       planos[1].at<float>(dft_M/2 -freq, dft_N/2 -freq) =
         -planos[1].at<float>(dft_M/2 +freq, dft_N/2 +freq);
     }
+
     // recompoe os planos em uma unica matriz complexa
     merge(planos, complexImage);
+
     // troca novamente os quadrantes
     deslocaDFT(complexImage);
+
     // calcula a DFT inversa
-
     idft(complexImage, complexImage);
-
+    // aplicação do exponencial que gerando g(u,v) = i0(u,v) + r0(u,v)
     for (int i = 0; i < dft_M; i++){
           for (int j = 0; j  < dft_N;j++){
             complexImage.at<char>(i,j) = exp((complexImage.at<char>(i,j)));
@@ -164,9 +188,11 @@ int main(int , char**){
     }
     // limpa o array de planos
     planos.clear();
+
     // separa as partes real e imaginaria da
     // imagem filtrada
     split(complexImage, planos);
+
     // normaliza a parte real para exibicao
     normalize(planos[0], planos[0], 0, 1, CV_MINMAX);
     imshow(nome, planos[0]); 
@@ -207,16 +233,18 @@ int main(int , char**){
 -----------------------
 
 
+
 image::https://github.com/brevik/pdi/blob/master/img/entrada.png[Entrada]
+
+
 
 image::https://github.com/brevik/pdi/blob/master/img/saida.png[Saída]
 
 
 
-
 = Exercício 11.1
 
-* Começamos essa tarefa por introduzir, resumidamente, o filtro de Canny ou o detector de bordas de Canny. Trata-se de um algoritmo que utiliza os conceitos de convolução digital e de cálculo do gradiente. A princípio, Canny buscava um algoritmo ótimo que, como provado, conseguiu, porém conseguiu para os três critérios que ele estabeleceu. O primeiro critério estabelecido por Canny foi o de que as bordas encontradas devem ser o mais próximas possíveis das verdadeiras, ou seja, ter baixa taxa de erro. O segundo foi que a distância entre um ponto marcado como uma borda e o centro da borda verdadeira deve ser a menor possível. E o último foi que o número de máximos locais retornados por uma borda deve ser mínimo. 
+Começamos essa tarefa por introduzir, resumidamente, o filtro de Canny ou o detector de bordas de Canny. Trata-se de um algoritmo que utiliza os conceitos de convolução digital e de cálculo do gradiente. A princípio, Canny buscava um algoritmo ótimo que, como provado, conseguiu, porém conseguiu para os três critérios que ele estabeleceu. O primeiro critério estabelecido por Canny foi o de que as bordas encontradas devem ser o mais próximas possíveis das verdadeiras, ou seja, ter baixa taxa de erro. O segundo foi que a distância entre um ponto marcado como uma borda e o centro da borda verdadeira deve ser a menor possível. E o último foi que o número de máximos locais retornados por uma borda deve ser mínimo. 
 O filtro de Canny consiste em suavizar a imagem por um filtro Gaussiano, obter a magnitude do gradiente, bem como os ângulos da imagem, aplicar a supressão de não máximos, que tem por finalidade afinar as cristas da  imagem e a limiarização por histeresse que se utiliza de dois limiares.
 
 Esta tarefa une os conceitos utilizados pelo detector de bordas de Canny e a técnica de Pontilhismo, que é uma técnica de pintura em que pequenas manchas, círculos ou pontos são introduzidos na imagem. 
@@ -248,6 +276,7 @@ int width, height, gray;
 void pontilhismo(void);
 
 int main(int argc, char** argv){
+
 	  image= imread(argv[1], IMREAD_COLOR/*IMREAD_GRAYSCALE*/);
 	  namedWindow("canny",1);
 
@@ -267,6 +296,7 @@ int main(int argc, char** argv){
 
 /*-------Função que aplica o pontilhismo-------*/
 void pontilhismo(void){
+
   vector<int> yrange;
   vector<int> xrange;
   int x, y;
